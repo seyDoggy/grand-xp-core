@@ -3,7 +3,7 @@
  * Plugin Name: Grand-XP Core Functionality
  * Plugin URI:  https://grand-experiences.com
  * Description: Site-wide functionality for Grand Experiences: Page Sections admin taxonomy, Quick & Bulk Edit custom fields, Duplicate Post/Page, FareHarbor lazy API & shortcodes, Font Awesome 6 + [fa], LocalBusiness JSON-LD schema, and [copyright] / [safe_email] shortcodes.
- * Version:     1.0.0
+ * Version:     1.0.1
  * Author:      Adam Merrifield
  * Author URI:  https://grand-experiences.com
  * License:     GPL-2.0-or-later
@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'GXP_CORE_VERSION', '1.0.0' );
+define( 'GXP_CORE_VERSION', '1.0.1' );
 define( 'GXP_CORE_DIR', plugin_dir_path( __FILE__ ) );
 
 require_once GXP_CORE_DIR . 'includes/admin-sections.php';
@@ -24,3 +24,4 @@ require_once GXP_CORE_DIR . 'includes/fareharbor.php';
 require_once GXP_CORE_DIR . 'includes/font-awesome.php';
 require_once GXP_CORE_DIR . 'includes/schema.php';
 require_once GXP_CORE_DIR . 'includes/shortcodes.php';
+require_once GXP_CORE_DIR . 'includes/performance.php';

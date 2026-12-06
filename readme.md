@@ -13,6 +13,7 @@ Keeping these features in a plugin ensures your admin workflows, shortcodes, and
 - **`includes/font-awesome.php`** — Enqueues Font Awesome 6.5.1 (frontend + Block Editor iframe) and provides the `[fa]` shortcode.
 - **`includes/schema.php`** — Outputs LocalBusiness (`SportsActivityLocation`) JSON-LD schema in `<head>`.
 - **`includes/shortcodes.php`** — Provides `[copyright]` and `[safe_email address="..."]`.
+- **`includes/performance.php`** — Disables MailPoet's frontend Google Fonts (`mailpoet_display_custom_fonts` + defensive dequeue of `mailpoet_custom_fonts_*`).
 
 ## Installation
 
