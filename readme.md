@@ -14,6 +14,7 @@ Keeping these features in a plugin ensures your admin workflows, shortcodes, and
 - **`includes/schema.php`** — Outputs LocalBusiness (`SportsActivityLocation`) JSON-LD schema in `<head>`.
 - **`includes/shortcodes.php`** — Provides `[copyright]` and `[safe_email address="..."]`.
 - **`includes/performance.php`** — Disables MailPoet's frontend Google Fonts (`mailpoet_display_custom_fonts` + defensive dequeue of `mailpoet_custom_fonts_*`).
+- **`includes/accessibility.php`** — Automatically assigns accessible `aria-label` names to untitled Popup Maker `role="dialog"` modals.
 
 ## Installation
 
