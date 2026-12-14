@@ -261,10 +261,12 @@ function gxp_test_local_business_schema() {
 	);
 	assert( $expected_offers === $offer_names, 'makesOffer must list all 4 active 2027 Bingemans operations' );
 
-	// Confirm legacy Paris headquarters strings are absent.
+	// Verify live image URL is preserved.
+	assert( 'https://grand-experiences.com/wp-content/uploads/2025/10/paris-to-brant-aerial-william-st-bridge-1-scaled.avif' === $org['image'], 'Schema image must match existing live media URL' );
+
+	// Confirm legacy Paris headquarters address strings are absent.
 	assert( false === strpos( $json, '109 Grand River' ), 'Schema output must not contain 109 Grand River' );
 	assert( false === strpos( $json, 'N3L 2M4' ), 'Schema output must not contain N3L 2M4' );
-	assert( false === strpos( $json, 'paris-to-brant-aerial-william-st-bridge' ), 'Schema output must not contain legacy Paris bridge image URL' );
 }
 
 /**

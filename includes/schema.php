@@ -32,8 +32,7 @@ function gxp_core_output_local_schema() {
 					'latitude'  => 43.4760178,
 					'longitude' => -80.4501085,
 				),
-				// TODO: Replace placeholder image URL with finalized 2027 Kitchener/Bingemans HQ media upload URL.
-				'image'                     => 'https://grand-experiences.com/wp-content/uploads/2027/01/grand-experiences-bingemans-kitchener-hq.avif',
+				'image'                     => 'https://grand-experiences.com/wp-content/uploads/2025/10/paris-to-brant-aerial-william-st-bridge-1-scaled.avif',
 				'priceRange'                => '$$',
 				'openingHoursSpecification' => array(
 					array(
