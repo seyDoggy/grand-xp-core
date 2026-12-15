@@ -93,10 +93,10 @@ function gxp_core_get_header_cta_config() {
 	if ( ! empty( $item_id ) ) {
 		$cta_text = 'Book This Trip';
 		$fh_url   = 'https://fareharbor.com/embeds/book/grand-experiences/items/' . rawurlencode( $item_id ) . '/?full-items=yes';
-		$fh_click = "return !(window.FH && FH.open({ shortname: 'grand-experiences', fallback: 'simple', fullItems: 'yes', view: { item: " . esc_js( $item_id ) . " } }));";
+		$fh_click = "return !(window.FH && FH.open({ shortname: 'grand-experiences', fallback: 'simple', fullItems: 'yes', view: { item: " . absint( $item_id ) . " } }));";
 	} elseif ( ! empty( $flow_id ) ) {
 		$fh_url   = 'https://fareharbor.com/embeds/book/grand-experiences/?full-items=yes&flow=' . rawurlencode( $flow_id );
-		$fh_click = "return !(window.FH && FH.open({ shortname: 'grand-experiences', fallback: 'simple', fullItems: 'yes', flow: " . esc_js( $flow_id ) . ", view: 'items' }));";
+		$fh_click = "return !(window.FH && FH.open({ shortname: 'grand-experiences', fallback: 'simple', fullItems: 'yes', flow: " . absint( $flow_id ) . ", view: 'items' }));";
 	}
 
 	if ( ! empty( $custom_text ) ) {
@@ -133,10 +133,10 @@ function gxp_core_fh_shortcode_shim( $atts, $content = 'Book Now' ) {
 
 	if ( ! empty( $item_id ) ) {
 		$url       .= 'items/' . rawurlencode( $item_id ) . '/';
-		$js_config .= ', view: { item: ' . esc_js( $item_id ) . ' }';
+		$js_config .= ', view: { item: ' . absint( $item_id ) . ' }';
 	} elseif ( ! empty( $atts['flow'] ) ) {
 		$url       .= '?flow=' . rawurlencode( $atts['flow'] );
-		$js_config .= ', flow: ' . esc_js( $atts['flow'] ) . ", view: 'items'";
+		$js_config .= ', flow: ' . absint( $atts['flow'] ) . ", view: 'items'";
 	} else {
 		$js_config .= ", view: 'items'";
 	}
