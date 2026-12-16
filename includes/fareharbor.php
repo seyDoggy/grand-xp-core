@@ -60,9 +60,10 @@ function gxp_core_should_show_header_cta() {
 	$current_id = gxp_core_get_current_id();
 
 	if ( $current_id ) {
-		$item_id = get_post_meta( $current_id, 'fh_item_id', true );
-		$flow_id = get_post_meta( $current_id, 'fh_flow_id', true );
-		if ( ! empty( $item_id ) || ! empty( $flow_id ) ) {
+		$custom_url = esc_url_raw( trim( (string) get_post_meta( $current_id, 'ge_header_cta_url', true ) ) );
+		$item_id    = get_post_meta( $current_id, 'fh_item_id', true );
+		$flow_id    = get_post_meta( $current_id, 'fh_flow_id', true );
+		if ( ! empty( $custom_url ) || ! empty( $item_id ) || ! empty( $flow_id ) ) {
 			return true;
 		}
 		if ( get_post_meta( $current_id, 'ge_hide_header_cta', true ) ) {
@@ -74,7 +75,7 @@ function gxp_core_should_show_header_cta() {
 }
 
 /**
- * Return resolved FareHarbor Header CTA link, onclick handler, and label.
+ * Return resolved Header CTA link, optional FareHarbor onclick handler, and label.
  */
 function gxp_core_get_header_cta_config() {
 	if ( ! gxp_core_should_show_header_cta() ) {
@@ -82,6 +83,7 @@ function gxp_core_get_header_cta_config() {
 	}
 
 	$current_id  = gxp_core_get_current_id();
+	$custom_url  = $current_id ? esc_url_raw( trim( (string) get_post_meta( $current_id, 'ge_header_cta_url', true ) ) ) : '';
 	$item_id     = $current_id ? get_post_meta( $current_id, 'fh_item_id', true ) : '';
 	$flow_id     = $current_id ? get_post_meta( $current_id, 'fh_flow_id', true ) : '';
 	$custom_text = $current_id ? get_post_meta( $current_id, 'fh_cta_text', true ) : '';
@@ -90,7 +92,10 @@ function gxp_core_get_header_cta_config() {
 	$fh_url   = 'https://fareharbor.com/embeds/book/grand-experiences/?full-items=yes&flow=1495255';
 	$fh_click = "return !(window.FH && FH.open({ shortname: 'grand-experiences', fallback: 'simple', fullItems: 'yes', flow: 1495255, view: 'items' }));";
 
-	if ( ! empty( $item_id ) ) {
+	if ( ! empty( $custom_url ) ) {
+		$fh_url   = $custom_url;
+		$fh_click = '';
+	} elseif ( ! empty( $item_id ) ) {
 		$cta_text = 'Book This Trip';
 		$fh_url   = 'https://fareharbor.com/embeds/book/grand-experiences/items/' . rawurlencode( $item_id ) . '/?full-items=yes';
 		$fh_click = "return !(window.FH && FH.open({ shortname: 'grand-experiences', fallback: 'simple', fullItems: 'yes', view: { item: " . absint( $item_id ) . " } }));";
