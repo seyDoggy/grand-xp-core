@@ -18,11 +18,13 @@ if ( '1' !== (string) ini_get( 'zend.assertions' ) ) {
 // Minimal WordPress environment stubs for isolated CLI execution.
 define( 'ABSPATH', dirname( __DIR__ ) . '/' );
 
-$gxp_test_actions    = array();
-$gxp_test_filters    = array();
-$gxp_test_shortcodes = array();
-$gxp_test_queried_id = 0;
-$gxp_test_post_meta  = array();
+$gxp_test_actions         = array();
+$gxp_test_filters         = array();
+$gxp_test_shortcodes      = array();
+$gxp_test_registered_meta = array();
+$gxp_test_queried_id      = 0;
+$gxp_test_post_meta       = array();
+$gxp_test_can_edit        = true;
 
 function plugin_dir_path( $file ) {
 	return rtrim( dirname( $file ), '/\\' ) . '/';
@@ -71,6 +73,49 @@ function get_post_meta( $post_id, $key = '', $single = false ) {
 		return $single ? $gxp_test_post_meta[ $post_id ][ $key ] : array( $gxp_test_post_meta[ $post_id ][ $key ] );
 	}
 	return $single ? '' : array();
+}
+
+function update_post_meta( $post_id, $key, $value ) {
+	global $gxp_test_post_meta;
+	$gxp_test_post_meta[ $post_id ][ $key ] = $value;
+	return true;
+}
+
+function register_post_meta( $post_type, $meta_key, $args = array() ) {
+	global $gxp_test_registered_meta;
+	$gxp_test_registered_meta[ $post_type ][ $meta_key ] = $args;
+	return true;
+}
+
+function current_user_can( $capability, $post_id = null ) {
+	global $gxp_test_can_edit;
+	return (bool) $gxp_test_can_edit;
+}
+
+function wp_unslash( $value ) {
+	return is_string( $value ) ? stripslashes( $value ) : $value;
+}
+
+function sanitize_text_field( $str ) {
+	return trim( strip_tags( (string) $str ) );
+}
+
+function sanitize_key( $key ) {
+	return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( (string) $key ) );
+}
+
+function esc_url_raw( $url ) {
+	$url = trim( (string) $url );
+	if ( '' === $url ) {
+		return '';
+	}
+	if ( preg_match( '/^([a-zA-Z][a-zA-Z0-9+\-.]*):/', $url, $m ) ) {
+		$scheme = strtolower( $m[1] );
+		if ( ! in_array( $scheme, array( 'http', 'https', 'mailto', 'tel' ), true ) ) {
+			return '';
+		}
+	}
+	return filter_var( $url, FILTER_SANITIZE_URL );
 }
 
 function shortcode_atts( $pairs, $atts ) {
@@ -161,7 +206,7 @@ function gxp_test_version_synchronization() {
 	assert( false !== $plugin_source, 'Failed to read grand-xp-core.php' );
 
 	assert( defined( 'GXP_CORE_VERSION' ), 'GXP_CORE_VERSION must be defined' );
-	assert( '1.1.0' === GXP_CORE_VERSION, 'GXP_CORE_VERSION must equal 1.1.0' );
+	assert( '1.1.1' === GXP_CORE_VERSION, 'GXP_CORE_VERSION must equal 1.1.1' );
 
 	$matched = preg_match( '/^\s*\*\s*Version:\s*([^\s]+)/m', $plugin_source, $matches );
 	assert( 1 === $matched, 'Plugin header Version line must exist' );
@@ -315,6 +360,51 @@ function gxp_test_fareharbor_header_cta_and_shortcodes() {
 	assert( false !== strpos( $cta['url'], 'flow=998877' ), 'Flow CTA URL must target flow 998877' );
 	assert( false !== strpos( $cta['onclick'], 'flow: 998877' ), 'Flow CTA onclick must interpolate flow 998877' );
 
+	// Case D2: Custom ge_header_cta_url bypasses FareHarbor onclick and takes precedence over item/flow/hide.
+	gxp_test_reset_state();
+	$gxp_test_queried_id    = 16;
+	$gxp_test_post_meta[16] = array(
+		'ge_header_cta_url' => '/schools-and-groups/',
+	);
+	$cta                    = gxp_core_get_header_cta_config();
+	assert( 'Book Your Adventure' === $cta['text'], 'Custom URL CTA must use default label when fh_cta_text is unset' );
+	assert( '/schools-and-groups/' === $cta['url'], 'Custom URL CTA must use ge_header_cta_url' );
+	assert( '' === $cta['onclick'], 'Custom URL CTA must return empty onclick to bypass FareHarbor' );
+
+	gxp_test_reset_state();
+	$gxp_test_queried_id    = 17;
+	$gxp_test_post_meta[17] = array(
+		'ge_hide_header_cta' => '1',
+		'fh_item_id'         => '54321',
+		'fh_flow_id'         => '998877',
+		'ge_header_cta_url'  => 'https://grand-experiences.com/contact-us/',
+		'fh_cta_text'        => 'Inquire Now',
+	);
+	assert( true === gxp_core_should_show_header_cta(), 'ge_header_cta_url must override ge_hide_header_cta' );
+	$cta = gxp_core_get_header_cta_config();
+	assert( 'Inquire Now' === $cta['text'], 'Custom URL CTA must honor fh_cta_text override' );
+	assert( 'https://grand-experiences.com/contact-us/' === $cta['url'], 'ge_header_cta_url must take precedence over fh_item_id and fh_flow_id' );
+	assert( '' === $cta['onclick'], 'ge_header_cta_url must bypass FareHarbor onclick even when fh_item_id/fh_flow_id exist' );
+
+	// Case D3: Disallowed scheme in ge_header_cta_url is rejected cleanly.
+	gxp_test_reset_state();
+	$gxp_test_queried_id    = 18;
+	$gxp_test_post_meta[18] = array(
+		'ge_hide_header_cta' => '1',
+		'ge_header_cta_url'  => 'javascript:alert(1)',
+	);
+	assert( false === gxp_core_should_show_header_cta(), 'Disallowed URL scheme must not override ge_hide_header_cta' );
+	assert( null === gxp_core_get_header_cta_config(), 'Disallowed URL scheme with ge_hide_header_cta must hide CTA' );
+
+	gxp_test_reset_state();
+	$gxp_test_queried_id    = 19;
+	$gxp_test_post_meta[19] = array(
+		'ge_header_cta_url' => 'javascript:alert(1)',
+	);
+	$cta = gxp_core_get_header_cta_config();
+	assert( false !== strpos( $cta['url'], 'flow=1495255' ), 'Disallowed URL scheme must fall back to default FareHarbor CTA' );
+	assert( false !== strpos( $cta['onclick'], 'flow: 1495255' ), 'Disallowed URL scheme fallback must restore FareHarbor onclick' );
+
 	// Case E: Non-numeric / injection payloads in post meta are safely coerced via absint().
 	gxp_test_reset_state();
 	$gxp_test_queried_id    = 14;
@@ -383,11 +473,71 @@ function gxp_test_utility_shortcodes() {
 	assert( '<a href="mailto:info@grand-experiences.com">info@grand-experiences.com</a>' === html_entity_decode( $email_html, ENT_QUOTES, 'UTF-8' ), '[safe_email] decoded HTML must match the email link' );
 }
 
+/**
+ * 5. Verify Quick & Bulk Edit registration, columns, and save behavior for ge_header_cta_url.
+ */
+function gxp_test_quick_bulk_edit_header_cta_url() {
+	global $gxp_test_registered_meta, $gxp_test_post_meta;
+
+	gxp_test_reset_state();
+	$gxp_test_registered_meta = array();
+
+	$fields = gxp_core_get_quick_edit_fields();
+	assert( array_key_exists( 'ge_header_cta_url', $fields ), 'Quick/Bulk Edit fields must include ge_header_cta_url' );
+	assert( 'Header CTA URL' === $fields['ge_header_cta_url'], 'ge_header_cta_url label must be Header CTA URL' );
+
+	$columns = gxp_core_add_columns( array( 'title' => 'Title' ) );
+	assert( isset( $columns['ge_header_cta_url'] ) && 'Header CTA URL' === $columns['ge_header_cta_url'], 'Admin columns must include ge_header_cta_url' );
+
+	gxp_core_register_custom_meta();
+	foreach ( array( 'post', 'page' ) as $post_type ) {
+		assert( isset( $gxp_test_registered_meta[ $post_type ]['ge_header_cta_url'] ), "ge_header_cta_url meta must be registered for {$post_type}" );
+		$meta_args = $gxp_test_registered_meta[ $post_type ]['ge_header_cta_url'];
+		assert( true === $meta_args['show_in_rest'], 'ge_header_cta_url must be exposed in REST API' );
+		assert( 'esc_url_raw' === $meta_args['sanitize_callback'], 'ge_header_cta_url must sanitize with esc_url_raw' );
+	}
+
+	// Quick Edit save stores valid URLs and sanitizes disallowed schemes.
+	$_REQUEST = array(
+		'action'            => 'inline-save',
+		'ge_header_cta_url' => 'https://grand-experiences.com/schools-and-groups/',
+	);
+	gxp_core_save_quick_edit( 42 );
+	assert( 'https://grand-experiences.com/schools-and-groups/' === get_post_meta( 42, 'ge_header_cta_url', true ), 'Quick Edit must persist valid ge_header_cta_url' );
+
+	// Bulk Edit with blank field preserves existing value.
+	$_REQUEST = array(
+		'action'            => 'edit',
+		'ge_header_cta_url' => '',
+	);
+	gxp_core_save_quick_edit( 42 );
+	assert( 'https://grand-experiences.com/schools-and-groups/' === get_post_meta( 42, 'ge_header_cta_url', true ), 'Bulk Edit blank value must preserve existing ge_header_cta_url' );
+
+	// Bulk Edit with non-empty relative path updates existing value.
+	$_REQUEST = array(
+		'action'            => 'edit',
+		'ge_header_cta_url' => '/contact-us/',
+	);
+	gxp_core_save_quick_edit( 42 );
+	assert( '/contact-us/' === get_post_meta( 42, 'ge_header_cta_url', true ), 'Bulk Edit non-empty value must update ge_header_cta_url' );
+
+	// Quick Edit with disallowed scheme stores empty string.
+	$_REQUEST = array(
+		'action'            => 'inline-save',
+		'ge_header_cta_url' => 'javascript:alert(1)',
+	);
+	gxp_core_save_quick_edit( 42 );
+	assert( '' === get_post_meta( 42, 'ge_header_cta_url', true ), 'Quick Edit must strip disallowed URL scheme to empty string' );
+
+	$_REQUEST = array();
+}
+
 $tests = array(
 	'gxp_test_version_synchronization',
 	'gxp_test_local_business_schema',
 	'gxp_test_fareharbor_header_cta_and_shortcodes',
 	'gxp_test_utility_shortcodes',
+	'gxp_test_quick_bulk_edit_header_cta_url',
 );
 
 $passed = 0;

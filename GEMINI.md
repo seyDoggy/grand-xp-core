@@ -15,7 +15,7 @@ Repository-specific guidelines for `grand-xp-core`, the theme-independent WordPr
   - Theme-consumed helper functions: `gxp_core_get_current_id()`, `gxp_core_should_show_header_cta()`, `gxp_core_get_header_cta_config()`.
   - Shortcode tags: `[fareharbor]`, `[lightframe]`, `[fa]`, `[copyright]`, `[safe_email]`.
   - Taxonomy slug: `page_section`.
-  - Post meta keys: `ge_show_title`, `ge_hide_header_cta`, `fh_item_id`, `fh_flow_id`, `fh_cta_text`.
+  - Post meta keys: `ge_show_title`, `ge_hide_header_cta`, `ge_header_cta_url`, `fh_item_id`, `fh_flow_id`, `fh_cta_text`.
   - CSS class hooks: `.ge-product-header`, `.hide-on-desktop`, `.hide-on-mobile`, `.ge-admin-view`, `.ge-hidden-value`, `.ge-input-{key}`.
 
 ## Coding Conventions
