@@ -89,8 +89,8 @@ function gxp_core_get_header_cta_config() {
 	$custom_text = $current_id ? get_post_meta( $current_id, 'fh_cta_text', true ) : '';
 
 	$cta_text = 'Book Your Adventure';
-	$fh_url   = 'https://fareharbor.com/embeds/book/grand-experiences/?full-items=yes&flow=1495255';
-	$fh_click = "return !(window.FH && FH.open({ shortname: 'grand-experiences', fallback: 'simple', fullItems: 'yes', flow: 1495255, view: 'items' }));";
+	$fh_url   = 'https://fareharbor.com/embeds/book/grand-experiences/?full-items=yes&flow=1566060';
+	$fh_click = "return !(window.FH && FH.open({ shortname: 'grand-experiences', fallback: 'simple', fullItems: 'yes', flow: 1566060, view: 'items' }));";
 
 	if ( ! empty( $custom_url ) ) {
 		$fh_url   = $custom_url;

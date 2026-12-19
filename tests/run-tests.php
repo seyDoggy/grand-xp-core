@@ -206,7 +206,7 @@ function gxp_test_version_synchronization() {
 	assert( false !== $plugin_source, 'Failed to read grand-xp-core.php' );
 
 	assert( defined( 'GXP_CORE_VERSION' ), 'GXP_CORE_VERSION must be defined' );
-	assert( '1.1.1' === GXP_CORE_VERSION, 'GXP_CORE_VERSION must equal 1.1.1' );
+	assert( '1.1.2' === GXP_CORE_VERSION, 'GXP_CORE_VERSION must equal 1.1.2' );
 
 	$matched = preg_match( '/^\s*\*\s*Version:\s*([^\s]+)/m', $plugin_source, $matches );
 	assert( 1 === $matched, 'Plugin header Version line must exist' );
@@ -326,8 +326,8 @@ function gxp_test_fareharbor_header_cta_and_shortcodes() {
 	$cta                 = gxp_core_get_header_cta_config();
 	assert( is_array( $cta ), 'Default CTA config must return an array' );
 	assert( 'Book Your Adventure' === $cta['text'], 'Default CTA text must be Book Your Adventure' );
-	assert( false !== strpos( $cta['url'], 'flow=1495255' ), 'Default CTA URL must include flow=1495255' );
-	assert( false !== strpos( $cta['onclick'], 'flow: 1495255' ), 'Default CTA onclick must include flow: 1495255' );
+	assert( false !== strpos( $cta['url'], 'flow=1566060' ), 'Default CTA URL must include flow=1566060' );
+	assert( false !== strpos( $cta['onclick'], 'flow: 1566060' ), 'Default CTA onclick must include flow: 1566060' );
 
 	// Case B: ge_hide_header_cta hides CTA when no item/flow meta exists.
 	gxp_test_reset_state();
@@ -402,8 +402,8 @@ function gxp_test_fareharbor_header_cta_and_shortcodes() {
 		'ge_header_cta_url' => 'javascript:alert(1)',
 	);
 	$cta = gxp_core_get_header_cta_config();
-	assert( false !== strpos( $cta['url'], 'flow=1495255' ), 'Disallowed URL scheme must fall back to default FareHarbor CTA' );
-	assert( false !== strpos( $cta['onclick'], 'flow: 1495255' ), 'Disallowed URL scheme fallback must restore FareHarbor onclick' );
+	assert( false !== strpos( $cta['url'], 'flow=1566060' ), 'Disallowed URL scheme must fall back to default FareHarbor CTA' );
+	assert( false !== strpos( $cta['onclick'], 'flow: 1566060' ), 'Disallowed URL scheme fallback must restore FareHarbor onclick' );
 
 	// Case E: Non-numeric / injection payloads in post meta are safely coerced via absint().
 	gxp_test_reset_state();
