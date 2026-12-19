@@ -23,7 +23,7 @@ Per-page Header CTA resolution (`gxp_core_get_header_cta_config()`) evaluates po
 1. **`ge_header_cta_url`** — Sets a custom link destination (relative path such as `/schools-and-groups/` or absolute `https://` URL) and returns an empty `onclick` handler so the button bypasses the FareHarbor Lightframe. Takes precedence over `fh_item_id`, `fh_flow_id`, and `ge_hide_header_cta`.
 2. **`fh_item_id`** — Opens the specified FareHarbor item in Lightframe (defaults label to `"Book This Trip"`).
 3. **`fh_flow_id`** — Opens the specified FareHarbor flow in Lightframe.
-4. **Default fallback** — Opens FareHarbor flow `1495255` with label `"Book Your Adventure"`, unless `ge_hide_header_cta` is truthy.
+4. **Default fallback** — Opens FareHarbor flow `1566060` with label `"Book Your Adventure"`, unless `ge_hide_header_cta` is truthy.
 
 Use **`fh_cta_text`** to override the button label for any of the modes above. All fields are editable from the Pages/Posts list via **Quick Edit** and **Bulk Edit**.
 
